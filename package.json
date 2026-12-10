@@ -1,6 +1,6 @@
 {
   "name": "dsh-cortex-agency",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Memory companion for dsh-cortex: drive pool, idle rumination, no messages sent",
   "type": "module",
   "main": "./index.js",
@@ -47,7 +47,10 @@
     "memory",
     "agency",
     "drives",
-    "rumination"
+    "rumination",
+    "ai-memory",
+    "llm",
+    "memory-companion"
   ],
   "repository": {
     "type": "git",
