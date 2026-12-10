@@ -1,4 +1,5 @@
 import { aboveThreshold, driveGapMs, evolveDrives, pickDrive, releaseDrive } from './drives.js';
+import { cutTitle } from './title.js';
 
 const GOAL_TEMPLATES = {
   curiosity: '把还没想明白的那件事，多看一层。',
@@ -142,7 +143,7 @@ export function createAgencyEngine({
     const recent = store.listThoughts({ limit: 3 }).map((row) => `- ${row.text}`).join('\n');
     const material = recentMaterial(drive, at);
     const text = await llm.complete({
-      system: `你是${selfName}的内在声音。写一段 60-120 字的内心独白：只说给自己听，不求助、不提问、不提系统或插件，不改变任何事实。不要复用之前写过的比喻、意象和句式。`,
+      system: `你是${selfName}的内在声音。写一段 60-120 字的内心独白：只说给自己听，不求助、不提问、不提系统或插件，不改变任何事实。不要复用之前写过的比喻、意象和句式。独白结束后，再判断此刻有没有一件具体、能在半小时内推进的小事；有就另起一行写「待办：…」，没有就不写。`,
       prompt: [
         `现在是 ${localClock(at)}（本地时间），时段以这个为准，别凭感觉说「今晚」「早上」。`,
         `当前驱力：${drives.map((item) => `${item.name}${Math.round(item.potential * 100)}`).join(' ')}`,
@@ -151,6 +152,7 @@ export function createAgencyEngine({
         recent ? `上次想过（只当参照，不要复用其中的比喻、意象和句子，也别用同样的开头）：\n${recent}` : '',
         repeatGuard ? '上一版跟最近说过的话太像了。换一个角度写：说一件具体发生过的事，或者一个还没想明白的小问题；别再说「静」「灯亮着」「坐着」这类话。' : '',
         '现在独处，写下这一刻。',
+        '如果你此刻想到一件具体的、能在半小时内推进的小事，最后单独一行写「待办：…」；没有就不写。',
       ].filter(Boolean).join('\n'),
       maxTokens,
       temperature: 0.85,
@@ -187,6 +189,23 @@ export function createAgencyEngine({
           expiresAt: iso(at + 24 * 60 * 60_000),
         });
         goals.push({ drive: drive.id, text: goalText });
+        // Deliver to cortex current-goals so it is seen, not merely stored.
+        // 2026-12-09 P4：先查重。每天重新投同一模板会让 cortex 的「当前目标」
+        // 一天多 4 条同文，20 条上限里全是它自己的回声。
+        try {
+          const active = cortex.listActiveGoals?.({ limit: 100 }) ?? [];
+          const title = `[${drive.id}] ${goalText}`;
+          const dup = active.some((g) => String(g.title ?? '').trim() === title);
+          if (!dup) {
+            cortex.submitGoal?.({
+              scopeId: config.goalScope ?? 'global',
+              title,
+              description: 'dsh-cortex-agency auto goal',
+              priority: Math.min(0.5, Number(drive.potential.toFixed(3)) * 0.5),
+              dueAt: iso(at + 24 * 60 * 60_000),
+            });
+          }
+        } catch { /* cortex goals not wired; rumination still works */ }
       }
     }
 
@@ -251,7 +270,20 @@ export function createAgencyEngine({
       return { skipped, drives, goals, error, similarity: Number(maxSimilarity.toFixed(3)) };
     }
 
-    const title = created.slice(0, 40);
+    // Turn a concrete "待办" line into a real goal when the thought has one.
+    const todoLine = (created.match(/待办[：:]\s*(.+)/) || [])[1];
+    const todoText = todoLine ? String(todoLine).trim().slice(0, 120) : '';
+    if (todoText) {
+      try {
+        const existingGoals = cortex.listActiveGoals?.() ?? [];
+        const dup = existingGoals.some((g) => String(g.title ?? '').includes(todoText.slice(0, 16)));
+        // 2026-12-09 P4：沉思冒出来的一次性待办给 48h due，
+        // 到期由 cortex maintain 收掉（原来 dueAt=null，永远 active）。
+        if (!dup) cortex.submitGoal?.({ title: todoText, description: 'from rumination', priority: 0.45, dueAt: iso(at + 48 * 60 * 60_000) });
+      } catch { /* goal delivery must not break rumination */ }
+    }
+    // 2026-12-09 P3：按字形/词边界切，不再 slice(0,40) 切出断词标题。
+    const title = cutTitle(created, 40);
     const written = cortex.write({
       scopeId: scope,
       text: `【内在沉思】${created}`,

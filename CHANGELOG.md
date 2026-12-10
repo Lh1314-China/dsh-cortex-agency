@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1 — 2026-12-10
+
+关闭状态彻底化。**请从 0.2.0 升级。**
+
+### Fixed
+
+- **`enabled: false` 仍把 goal 写进 cortex 的 global scope**：载入时的一次性投递没有开关判断，
+  用户关掉插件后重载，仍会把 agency 里所有 active goal 灌进主记忆的「当前目标」。
+  现在整段受 `config.enabled === true` 约束。
+- **卸载只挂 `ctx.on('dispose')`**：宿主不发 dispose 事件时，60s fallback 定时器继续跑、
+  store 一直开着，重载后新旧两个实例同时写同一个库。现在 dispose / effect 双挂，
+  幂等闸挡住重复清理。
+
+## 0.2.0 — 2026-12-09
+
+- 心跳静默死：`instanceId` 移出 try，`wire()` 失败自清定时器。
+- 探针（wiring / wireFail）先写后关库。
+
 ## 0.1.7 — 2026-11-19
 
 First public release.
@@ -16,3 +34,11 @@ First public release.
 ### Verified
 
 - 23/23 unit tests.
+
+## 0.1.8 (2026-12-05)
+
+- **内心独白进主上下文**：新增 \ctx.systemPrompt.section\（name=\cortex-agency-inner\，order=1.06），
+  把最近 2 条 agency goal + 3 条沉思渲染成约 150 token 的块。
+  在此之前，这些沉思只写进 agency 自己的库，主 prompt 一条都读不到（audit 的断点 #3）。
+  只读、不写、不调模型；渲染失败返回空串，不影响主流程。
+- 源码树与运行副本对齐（把 12-03 的手工补丁回灌进源码，版本落到 0.1.7 → 0.1.8）。
