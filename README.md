@@ -65,8 +65,12 @@ node bin/agency.mjs thoughts --limit 10
 
 对话里也能查（0.1.1 起）：工具 `cortex_agency`，`action` 取 `status` / `thoughts` / `step`。
 
-## 边界
+## 能力与边界
 
-- 不产生主观体验；「驱力」是一组数字，「沉思」是一段文本。
-- 不联网（除非 cortex 的 LLM 适配器本身联网）。
-- 不在 `session/event` 活跃时运行。
+**它能干什么。** 四组驱力（好奇 / 联结 / 安定 / 表达）按空闲时长累积，越过阈值就生成一条目标（模板生成，不花 token），24 小时过期。满足日预算后挑压力最大的那条：先只读取几条真实记忆当素材，再让 LLM 写 60–120 字内心独白，写入 cortex 的 `agency` 分区（`kind: reflection`、`source: agency:inner`）。每个驱力有自己的冷却：说过一次就翻倍，60 分钟起、上限 6 小时，所以一个说完了另一个能接手。另有全局硬间隔、日上限 12 条、相似度超限先重写。数据在 `~/.dsh/cortex-agency`，四张表（`drives` / `thoughts` / `goals` / `meta`）跟 cortex 的库完全分开，升级或恢复 cortex 不会碰到它；`cortex_agency` 工具和 `bin/agency.mjs status|thoughts` 都能查。
+
+**它不干什么。** 不产生主观体验；「驱力」是一组数字，「沉思」是一段文本。不发消息、不改提示词、不写用户分区（`facts: []`，自动事实抽取不跑，独白不会变成「用户说过的话」）。不在 `session/event` 活跃时运行。
+
+**需要什么依赖。** 一个能用的 `dsh-cortex`（拿它的 `onTick` 心跳）、一个可用的 LLM 适配器、自己的 SQLite 目录。
+
+**没有依赖时降级成什么。** 默认 `enabled: false`，不写任何东西、不调任何 LLM；宿主没有 tick 钩子时退回自带的 `setInterval`（unref，dispose 时清掉）；没有 LLM 就直接跳过这一轮，不编造文本；不联网（除非 cortex 的 LLM 适配器本身联网）；删掉数据目录即彻底清除。
