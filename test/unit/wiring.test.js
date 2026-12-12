@@ -11,7 +11,7 @@ function fakeCortex() {
   return {
     writes,
     tickHandlers,
-    config: { persona: { selfName: '汐儿' } },
+    config: { persona: { selfName: '助手' } },
     llm: { available: () => true, complete: async () => '独处的时候，海面很安静。' },
     write(input) { writes.push(input); return { trace: { id: `trc_${writes.length}` } }; },
     onTick(handler) { tickHandlers.push(handler); return () => { const i = tickHandlers.indexOf(handler); if (i >= 0) tickHandlers.splice(i, 1); }; },

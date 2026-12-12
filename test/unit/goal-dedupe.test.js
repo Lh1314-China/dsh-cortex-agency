@@ -17,7 +17,7 @@ function fakeCortex(activeTitles = []) {
   const submitted = [];
   return {
     submitted,
-    config: { persona: { selfName: '汐儿' } },
+    config: { persona: { selfName: '助手' } },
     self: () => null,
     write: (input) => ({ trace: { id: `trc_${input?.title ?? 'x'}` } }),
     search: () => ({ items: [] }),

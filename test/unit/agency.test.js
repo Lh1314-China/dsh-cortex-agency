@@ -30,7 +30,7 @@ function fakeCortex({ texts = null, available = true, searchItems = [], selfSnap
     systems,
     searches,
     repos,
-    config: { persona: { selfName: '汐儿' } },
+    config: { persona: { selfName: '助手' } },
     self: () => selfSnapshot,
     llm: {
       available: () => available,
@@ -72,7 +72,7 @@ function setup(options = {}) {
       maxCatchUpMinutes: 24 * 60,
       ...options.config,
     },
-    selfName: '汐儿',
+    selfName: '助手',
   });
   return { dir, store, cortex, engine };
 }
@@ -130,7 +130,7 @@ test('an idle, pressured engine writes one thought into its own scope', async ()
 
 test('rumination is grounded in recent memories but writes only to its own scope', async () => {
   const { dir, store, cortex, engine } = setup({
-    searchItems: [{ id: 'trc_mem_1', title: '涵儿的话', snippet: '汐儿会拥抱星空。', layer: 'L2' }],
+    searchItems: [{ id: 'trc_mem_1', title: '用户的话', snippet: '助手会拥抱星空。', layer: 'L2' }],
   });
   try {
     const t0 = Date.parse('2026-11-15T10:00:00Z');
@@ -396,7 +396,7 @@ test('rumination is anchored in recent real traces, not a keyword search', async
   const traces = [
     { id: 'trc_a', kind: 'observation', title: '给 whale-sight 开耳朵', recordedAt: '2026-11-17T06:48:00.000Z' },
     { id: 'trc_b', kind: 'reflection', title: '不该充当事件的自省', recordedAt: '2026-11-17T06:50:00.000Z' },
-    { id: 'trc_c', kind: 'utterance', title: '涵儿说不用每三分钟冒泡', recordedAt: '2026-11-17T07:10:00.000Z' },
+    { id: 'trc_c', kind: 'utterance', title: '用户说不用每三分钟冒泡', recordedAt: '2026-11-17T07:10:00.000Z' },
   ];
   const { dir, store, cortex, engine } = setup({ traces });
   try {

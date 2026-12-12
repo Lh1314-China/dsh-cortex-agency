@@ -45,7 +45,7 @@ test('apply declares systemPrompt and keeps the fallback timer alive', async (t)
   let sectionCalls = 0;
   const services = {
     cortex: {
-      config: { persona: { selfName: '汐儿' } },
+      config: { persona: { selfName: '助手' } },
       write: () => ({}),
       listActiveGoals: () => [],
       submitGoal: () => ({}),
@@ -89,7 +89,7 @@ test('a throw after the timer is armed still clears the timer', async (t) => {
   const file = path.join(dir, 'agency.sqlite');
   const services = {
     cortex: {
-      config: { persona: { selfName: '汐儿' } },
+      config: { persona: { selfName: '助手' } },
       write: () => ({}),
       listActiveGoals: () => [],
       submitGoal: () => ({}),
@@ -126,7 +126,7 @@ test('section failure is recorded but does not kill the heartbeat', async (t) =>
   const file = path.join(dir, 'agency.sqlite');
   const services = {
     cortex: {
-      config: { persona: { selfName: '汐儿' } },
+      config: { persona: { selfName: '助手' } },
       write: () => ({}),
       listActiveGoals: () => [],
       submitGoal: () => ({}),
