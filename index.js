@@ -120,7 +120,10 @@ export async function apply(ctx, config = {}) {
     return;
   }
 
-  const dataRoot = config.dataRoot || path.join(os.homedir(), '.dsh', 'cortex-agency');
+  // 数据根跟着 DSH_HOME 走：写死 ~/.dsh 会让同一台机器上的两个实例
+  // （桌面 + web）共用同一个库，各自看到对方的 agency 状态。
+  const dshHome = process.env.DSH_HOME || path.join(os.homedir(), '.dsh');
+  const dataRoot = config.dataRoot || path.join(dshHome, 'cortex-agency');
   const dbFile = config.dbFile || path.join(dataRoot, 'agency.sqlite');
   const store = openAgencyStore({ file: dbFile });
   const engine = createAgencyEngine({

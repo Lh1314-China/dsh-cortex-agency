@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.5 — 2026-12-12
+
+- **数据根跟随 `DSH_HOME`**：`index.js` 和 `bin/agency.mjs` 都写死过 `~/.dsh/cortex-agency`，同一台机器上的第二个 DSH 实例即使设了独立 `DSH_HOME`，也会打开同一个 agency 库。现在 `dataRoot = DSH_HOME/cortex-agency`，未设时仍回退 `~/.dsh/cortex-agency`。
 ## 0.2.4 — 2026-12-12
 
 - 图标换成新图（512×512，`icon.jpg`），`package.json` 补 `icon` / `exports["./icon"]`。
