@@ -15,6 +15,7 @@
     "bin",
     "cordis.patch.yml",
     "README.md",
+    "docs",
     "CHANGELOG.md",
     "LICENSE",
     "icon.jpg"

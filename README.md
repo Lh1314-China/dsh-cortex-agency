@@ -9,7 +9,7 @@
 需要先有 `dsh-cortex`。然后：
 
 ```powershell
-dsh plugin --profile desktop add dsh-cortex-agency@0.1.7
+dsh plugin --profile desktop add dsh-cortex-agency@latest
 ```
 
 默认关闭（`enabled: false`）；在 profile 配置里打开后由 cortex 的心跳驱动。数据在 `~/.dsh/cortex-agency`，与 cortex 的库分开，删掉这个目录就彻底清除。
