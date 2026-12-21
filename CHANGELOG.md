@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.6 — 2026-12-21
+
+- 兼容性验证：在独立的 DSH 0.3.0-rc.4 实例上安装并通过伴生接口测试（`cortex_agency` status：开关开、LLM 可用；step 返回 no-pressure）。无功能代码改动。
+- 文档：README 补充兼容性说明（0.2.2-rc.3 / 0.3.0-rc.4 实测）。
+
 ## 0.2.5 — 2026-12-12
 
 - **数据根跟随 `DSH_HOME`**：`index.js` 和 `bin/agency.mjs` 都写死过 `~/.dsh/cortex-agency`，同一台机器上的第二个 DSH 实例即使设了独立 `DSH_HOME`，也会打开同一个 agency 库。现在 `dataRoot = DSH_HOME/cortex-agency`，未设时仍回退 `~/.dsh/cortex-agency`。

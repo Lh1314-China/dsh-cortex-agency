@@ -6,13 +6,18 @@
 
 ## 安装
 
-需要先有 `dsh-cortex`。然后：
+需要先有 `dsh-cortex-memory`。然后：
 
 ```powershell
 dsh plugin --profile desktop add dsh-cortex-agency@latest
 ```
 
-默认关闭（`enabled: false`）；在 profile 配置里打开后由 cortex 的心跳驱动。数据在 `~/.dsh/cortex-agency`，与 cortex 的库分开，删掉这个目录就彻底清除。
+默认关闭（`enabled: false`）；在 profile 配置里打开后由 cortex 的心跳驱动。数据在 `<DSH_HOME>/cortex-agency`（未设 `DSH_HOME` 时回退 `~/.dsh`），与 cortex 的库分开，删掉这个目录就彻底清除。
+
+## 兼容性
+
+- Node.js **>=24**；DSH **>=0.2.1-rc.2 <0.5.0**（以 `package.json` 的 `engines.dsh` 为准）。
+- 已在 **0.2.2-rc.3** 与 **0.3.0-rc.4** 上实测：在 0.3.0-rc.4 上 status（开关开、LLM 可用）与 step（no-pressure）正常。
 
 ## 三条硬规则
 
@@ -52,7 +57,7 @@ dsh plugin --profile desktop add dsh-cortex-agency@latest
 | `recallMemory` | `true` | 沉思前是否只读取记忆做素材 |
 | `memoryScope` | `global` | 读记忆的 scope（只读） |
 | `memoryLimit` | `3` | 每次读几条 |
-| `dataRoot` | `~/.dsh/cortex-agency` | 自己的 SQLite 目录 |
+| `dataRoot` | `<DSH_HOME>/cortex-agency`（未设 `DSH_HOME` 时回退 `~/.dsh`） | 自己的 SQLite 目录 |
 
 数据表：`drives` / `thoughts` / `goals` / `meta`，与 cortex 的库完全分开，升级或恢复 cortex 不会碰到它。
 
@@ -67,7 +72,7 @@ node bin/agency.mjs thoughts --limit 10
 
 ## 能力与边界
 
-**它能干什么。** 四组驱力（好奇 / 联结 / 安定 / 表达）按空闲时长累积，越过阈值就生成一条目标（模板生成，不花 token），24 小时过期。满足日预算后挑压力最大的那条：先只读取几条真实记忆当素材，再让 LLM 写 60–120 字内心独白，写入 cortex 的 `agency` 分区（`kind: reflection`、`source: agency:inner`）。每个驱力有自己的冷却：说过一次就翻倍，60 分钟起、上限 6 小时，所以一个说完了另一个能接手。另有全局硬间隔、日上限 12 条、相似度超限先重写。数据在 `~/.dsh/cortex-agency`，四张表（`drives` / `thoughts` / `goals` / `meta`）跟 cortex 的库完全分开，升级或恢复 cortex 不会碰到它；`cortex_agency` 工具和 `bin/agency.mjs status|thoughts` 都能查。
+**它能干什么。** 四组驱力（好奇 / 联结 / 安定 / 表达）按空闲时长累积，越过阈值就生成一条目标（模板生成，不花 token），24 小时过期。满足日预算后挑压力最大的那条：先只读取几条真实记忆当素材，再让 LLM 写 60–120 字内心独白，写入 cortex 的 `agency` 分区（`kind: reflection`、`source: agency:inner`）。每个驱力有自己的冷却：说过一次就翻倍，60 分钟起、上限 6 小时，所以一个说完了另一个能接手。另有全局硬间隔、日上限 12 条、相似度超限先重写。数据在 `<DSH_HOME>/cortex-agency`（未设 `DSH_HOME` 时回退 `~/.dsh`），四张表（`drives` / `thoughts` / `goals` / `meta`）跟 cortex 的库完全分开，升级或恢复 cortex 不会碰到它；`cortex_agency` 工具和 `bin/agency.mjs status|thoughts` 都能查。
 
 **它不干什么。** 不产生主观体验；「驱力」是一组数字，「沉思」是一段文本。不发消息、不改提示词、不写用户分区（`facts: []`，自动事实抽取不跑，独白不会变成「用户说过的话」）。不在 `session/event` 活跃时运行。
 
